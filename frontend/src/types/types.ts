@@ -1,0 +1,1 @@
+export type MapType = 'MapLibre' | 'OpenLayers' | 'Deck.gl';
