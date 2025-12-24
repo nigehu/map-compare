@@ -3,6 +3,7 @@ import {
   Typography,
   ToggleButtonGroup,
   ToggleButton,
+  Stack,
 } from "@mui/material";
 import type { MapType } from "../../types/types";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -41,7 +42,7 @@ export function LayerTogglePanel({
   };
   const handleObservationsToggle = () => {
     onObservationsToggle(!showObservations);
-  }
+  };
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -68,29 +69,31 @@ export function LayerTogglePanel({
         Select a map library to compare performance and features
       </Typography>
 
-      <Typography variant="h6" sx={{ marginTop: 3, marginBottom: 2 }}>
-        Layers
-      </Typography>
-      <ToggleButton
-        value="check"
-        selected={showEmissions}
-        onChange={handleEmissionsToggle}
-      >
-        {showEmissions ? <VisibilityIcon /> : <VisibilityOffIcon />}{" "}
-        <Typography variant="body2" sx={{ marginLeft: 1 }}>
-          Emissions
+      <Stack spacing={1} sx={{ marginTop: 3, marginBottom: 1 }}>
+        <Typography variant="h6" sx={{ marginTop: 3, marginBottom: 2 }}>
+          Layers
         </Typography>
-      </ToggleButton>
-      <ToggleButton
-        value="check"
-        selected={showObservations}
-        onChange={handleObservationsToggle}
-      >
-        {showObservations ? <VisibilityIcon /> : <VisibilityOffIcon />}{" "}
-        <Typography variant="body2" sx={{ marginLeft: 1 }}>
-          Observations
-        </Typography>
-      </ToggleButton>
+        <ToggleButton
+          value="check"
+          selected={showEmissions}
+          onChange={handleEmissionsToggle}
+        >
+          {showEmissions ? <VisibilityIcon /> : <VisibilityOffIcon />}{" "}
+          <Typography variant="body2" sx={{ marginLeft: 1 }}>
+            Emissions
+          </Typography>
+        </ToggleButton>
+        <ToggleButton
+          value="check"
+          selected={showObservations}
+          onChange={handleObservationsToggle}
+        >
+          {showObservations ? <VisibilityIcon /> : <VisibilityOffIcon />}{" "}
+          <Typography variant="body2" sx={{ marginLeft: 1 }}>
+            Observations
+          </Typography>
+        </ToggleButton>
+      </Stack>
     </Box>
   );
 }
