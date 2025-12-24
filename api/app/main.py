@@ -30,6 +30,8 @@ def list_emissions() -> dict:
     data_dir = Path(__file__).parent.parent / "data"
     geojson_file = data_dir / "emissions.geojson"
 
+    print(geojson_file)
+
     if not geojson_file.exists():
         raise HTTPException(status_code=404, detail="emissions.geojson file not found")
 

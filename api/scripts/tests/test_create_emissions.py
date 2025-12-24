@@ -80,7 +80,9 @@ def test_generate_emissions_geojson_randomness() -> None:
     feature2 = result2["features"][0]
 
     # At least one of these should be different
-    coords_different = feature1["geometry"]["coordinates"] != feature2["geometry"]["coordinates"]
+    coords_different = (
+        feature1["geometry"]["coordinates"] != feature2["geometry"]["coordinates"]
+    )
     id_different = feature1["properties"]["id"] != feature2["properties"]["id"]
     name_different = feature1["properties"]["name"] != feature2["properties"]["name"]
 

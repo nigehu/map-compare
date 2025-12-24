@@ -6,7 +6,9 @@ from pathlib import Path
 from faker import Faker
 
 
-def generate_polygon_coordinates(center_lon: float, center_lat: float, size: float = 0.01) -> list:
+def generate_polygon_coordinates(
+    center_lon: float, center_lat: float, size: float = 0.01
+) -> list:
     """Generate coordinates for a random polygon around a center point.
 
     Args:
@@ -59,31 +61,30 @@ def generate_observations_geojson(count: int = 1) -> dict:
             "type": "Feature",
             "geometry": {
                 "type": "Polygon",
-                "coordinates": [generate_polygon_coordinates(center_lon, center_lat)]
+                "coordinates": [generate_polygon_coordinates(center_lon, center_lat)],
             },
             "properties": {
                 "id": fake.random_int(min=1, max=10000),
-                "name": f"Observation {fake.word().capitalize()}"
-            }
+                "name": f"Observation {fake.word().capitalize()}",
+            },
         }
         features.append(feature)
 
-    geojson = {
-        "type": "FeatureCollection",
-        "features": features
-    }
+    geojson = {"type": "FeatureCollection", "features": features}
     return geojson
 
 
 def main() -> None:
     """Generate and save observations.geojson file to the data directory."""
-    parser = argparse.ArgumentParser(description="Generate fake observation polygon data as GeoJSON")
+    parser = argparse.ArgumentParser(
+        description="Generate fake observation polygon data as GeoJSON"
+    )
     parser.add_argument(
         "count",
         type=int,
         nargs="?",
         default=1,
-        help="Number of observation polygons to generate (default: 1)"
+        help="Number of observation polygons to generate (default: 1)",
     )
     args = parser.parse_args()
 

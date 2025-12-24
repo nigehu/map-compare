@@ -21,34 +21,30 @@ def generate_emissions_geojson(count: int = 1) -> dict:
             "type": "Feature",
             "geometry": {
                 "type": "Point",
-                "coordinates": [
-                    float(fake.longitude()),
-                    float(fake.latitude())
-                ]
+                "coordinates": [float(fake.longitude()), float(fake.latitude())],
             },
             "properties": {
                 "id": fake.random_int(min=1, max=10000),
-                "name": f"Emission {fake.word().capitalize()}"
-            }
+                "name": f"Emission {fake.word().capitalize()}",
+            },
         }
         features.append(feature)
 
-    geojson = {
-        "type": "FeatureCollection",
-        "features": features
-    }
+    geojson = {"type": "FeatureCollection", "features": features}
     return geojson
 
 
 def main() -> None:
     """Generate and save emissions.geojson file to the data directory."""
-    parser = argparse.ArgumentParser(description="Generate fake emission data as GeoJSON")
+    parser = argparse.ArgumentParser(
+        description="Generate fake emission data as GeoJSON"
+    )
     parser.add_argument(
         "count",
         type=int,
         nargs="?",
         default=1,
-        help="Number of emission points to generate (default: 1)"
+        help="Number of emission points to generate (default: 1)",
     )
     args = parser.parse_args()
 

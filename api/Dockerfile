@@ -27,6 +27,9 @@ RUN uv sync --frozen
 RUN mkdir -p /app/data
 VOLUME /app/data
 
+RUN uv run scripts/create_emissions.py 1000
+RUN uv run scripts/create_observations.py 1000
+
 ENV PORT=8000
 EXPOSE ${PORT}
 

@@ -8,6 +8,7 @@ dependencies = [
     "faker>=34.0.0",
     "fastapi>=0.127.0",
     "httpx>=0.28.1",
+    "ruff>=0.14.10",
     "structlog>=25.5.0",
     "uvicorn>=0.40.0",
 ]

@@ -1,5 +1,8 @@
 import pytest
-from scripts.create_observations import generate_observations_geojson, generate_polygon_coordinates
+from scripts.create_observations import (
+    generate_observations_geojson,
+    generate_polygon_coordinates,
+)
 
 
 def test_generate_observations_geojson_default() -> None:
@@ -89,7 +92,9 @@ def test_generate_observations_geojson_randomness() -> None:
     feature2 = result2["features"][0]
 
     # At least one of these should be different
-    coords_different = feature1["geometry"]["coordinates"] != feature2["geometry"]["coordinates"]
+    coords_different = (
+        feature1["geometry"]["coordinates"] != feature2["geometry"]["coordinates"]
+    )
     id_different = feature1["properties"]["id"] != feature2["properties"]["id"]
     name_different = feature1["properties"]["name"] != feature2["properties"]["name"]
 
@@ -131,7 +136,9 @@ def test_generate_polygon_coordinates_custom_size() -> None:
     large_coords = generate_polygon_coordinates(center_lon, center_lat, large_size)
 
     # Calculate rough distance from center for both
-    def max_distance_from_center(coords: list, center_lon: float, center_lat: float) -> float:
+    def max_distance_from_center(
+        coords: list, center_lon: float, center_lat: float
+    ) -> float:
         max_dist = 0
         for coord in coords[:-1]:
             lon, lat = coord
@@ -161,8 +168,7 @@ def test_polygon_first_and_last_vertices_match() -> None:
     # Check with multiple generations
     for _ in range(10):
         coords = generate_polygon_coordinates(
-            center_lon=float(_ * 10),
-            center_lat=float(_ * 5)
+            center_lon=float(_ * 10), center_lat=float(_ * 5)
         )
         assert coords[0] == coords[-1]
         assert coords[0] is coords[-1]
