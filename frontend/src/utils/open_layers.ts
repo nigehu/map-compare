@@ -5,13 +5,15 @@ import VectorLayer from "ol/layer/Vector";
 import VectorSource from "ol/source/Vector";
 import XYZ from "ol/source/XYZ";
 import GeoJSON from "ol/format/GeoJSON";
-import { Style, Icon } from "ol/style";
+import { Style, Icon, Stroke, Fill } from "ol/style";
 import { MapAdaptor, type MapOptions } from "./map_adaptor";
-import type { EmissionCollection } from "../api/api";
+import type { EmissionCollection, ObservationCollection } from "../api/api";
 
 export class OpenLayersAdaptor extends MapAdaptor {
   private map: Map | null = null;
   private style: Style | null = null;
+  private emissionsLayer: VectorLayer<VectorSource> | null = null;
+  private observationsLayer: VectorLayer<VectorSource> | null = null;
 
   private createIconStyle(): Style {
     // Create SVG for place icon similar to MUI PlaceIcon
@@ -49,6 +51,9 @@ export class OpenLayersAdaptor extends MapAdaptor {
   addEmissionsLayer(data: EmissionCollection): void {
     if (!this.map) return;
 
+    // Remove existing emissions layer if present
+    this.removeEmissionsLayer();
+
     // Create icon style if not already created
     if (!this.style) {
       this.style = this.createIconStyle();
@@ -62,28 +67,58 @@ export class OpenLayersAdaptor extends MapAdaptor {
     });
 
     // Create a vector layer with styling for emissions points
-    const vectorLayer = new VectorLayer({
+    this.emissionsLayer = new VectorLayer({
       source: vectorSource,
       style: this.style,
     });
 
     // Add the layer to the map
-    this.map.addLayer(vectorLayer);
+    this.map.addLayer(this.emissionsLayer);
   }
 
   removeEmissionsLayer(): void {
+    if (!this.map || !this.emissionsLayer) return;
+
+    this.map.removeLayer(this.emissionsLayer);
+    this.emissionsLayer = null;
+  }
+
+  addObservationsLayer(data: ObservationCollection): void {
     if (!this.map) return;
 
-    const map = this.map;
+    // Remove existing observations layer if present
+    this.removeObservationsLayer();
 
-    // Find and remove the emissions layer
-    const layersToRemove = map.getLayers().getArray().filter(layer => {
-      return layer instanceof VectorLayer;
+    // Create a vector source from GeoJSON data
+    const vectorSource = new VectorSource({
+      features: new GeoJSON().readFeatures(data, {
+        featureProjection: "EPSG:3857", // Web Mercator projection
+      }),
     });
 
-    layersToRemove.forEach(layer => {
-      map.removeLayer(layer);
+    // Create a vector layer for observations
+    this.observationsLayer = new VectorLayer({
+      source: vectorSource,
+      style: new Style({
+        stroke: new Stroke({
+          color: 'blue',
+          width: 2,
+        }),
+        fill: new Fill({
+          color: 'rgba(0, 0, 255, 0.1)',
+        }),
+      }),
     });
+
+    // Add the layer to the map
+    this.map.addLayer(this.observationsLayer);
+  }
+
+  removeObservationsLayer(): void {
+    if (!this.map || !this.observationsLayer) return;
+
+    this.map.removeLayer(this.observationsLayer);
+    this.observationsLayer = null;
   }
 
   remove(): void {

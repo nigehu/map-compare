@@ -6,13 +6,15 @@ import {
 } from "@mui/material";
 import type { MapType } from "../../types/types";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 interface LayerTogglePanelProps {
   mapType: MapType;
   onMapTypeChange: (mapType: MapType) => void;
   showEmissions: boolean;
   onEmissionsToggle: (show: boolean) => void;
+  showObservations: boolean;
+  onObservationsToggle: (show: boolean) => void;
 }
 
 const mapTypes: MapType[] = ["MapLibre", "OpenLayers", "Deck.gl"];
@@ -22,6 +24,8 @@ export function LayerTogglePanel({
   onMapTypeChange,
   showEmissions,
   onEmissionsToggle,
+  showObservations,
+  onObservationsToggle,
 }: LayerTogglePanelProps) {
   const handleChange = (
     _event: React.MouseEvent<HTMLElement>,
@@ -35,6 +39,9 @@ export function LayerTogglePanel({
   const handleEmissionsToggle = () => {
     onEmissionsToggle(!showEmissions);
   };
+  const handleObservationsToggle = () => {
+    onObservationsToggle(!showObservations);
+  }
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -69,7 +76,20 @@ export function LayerTogglePanel({
         selected={showEmissions}
         onChange={handleEmissionsToggle}
       >
-        {showEmissions ? <VisibilityIcon /> : <VisibilityOffIcon />} <Typography variant="body2" sx={{ marginLeft: 1 }}>Emissions</Typography>
+        {showEmissions ? <VisibilityIcon /> : <VisibilityOffIcon />}{" "}
+        <Typography variant="body2" sx={{ marginLeft: 1 }}>
+          Emissions
+        </Typography>
+      </ToggleButton>
+      <ToggleButton
+        value="check"
+        selected={showObservations}
+        onChange={handleObservationsToggle}
+      >
+        {showObservations ? <VisibilityIcon /> : <VisibilityOffIcon />}{" "}
+        <Typography variant="body2" sx={{ marginLeft: 1 }}>
+          Observations
+        </Typography>
       </ToggleButton>
     </Box>
   );

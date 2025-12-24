@@ -2,25 +2,31 @@ import { useEffect, useRef } from "react";
 import { Box } from "@mui/material";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useQuery } from "@tanstack/react-query";
-import { fetchEmissions } from "../../api/api";
+import { fetchEmissions, fetchObservations } from "../../api/api";
 import { MapLibreAdaptor } from "../../utils/map_libre";
 import type { MapAdaptor } from "../../utils/map_adaptor";
 import type { MapType } from "../../types/types";
 import { OpenLayersAdaptor } from "../../utils/open_layers";
-import { DeckGLAdaptor } from "../../utils/deck_gl";
+import { DeckGLMap } from "../../utils/deck_gl";
 
 interface LocalProps {
   mapType: MapType;
   showEmissions: boolean;
+  showObservations: boolean;
 }
 
-export function Map({ mapType, showEmissions }: LocalProps) {
+export function Map({ mapType, showEmissions, showObservations }: LocalProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<MapAdaptor | null>(null);
 
   const { data: emissionsData } = useQuery({
     queryKey: ["emissions"],
     queryFn: fetchEmissions,
+  });
+
+  const { data: observationsData } = useQuery({
+    queryKey: ["observations"],
+    queryFn: fetchObservations,
   });
 
   useEffect(() => {
@@ -35,7 +41,7 @@ export function Map({ mapType, showEmissions }: LocalProps) {
       map.current = new OpenLayersAdaptor(mapContainer.current);
       map.current.initialize();
     } else if (mapType === "Deck.gl") {
-      map.current = new DeckGLAdaptor(mapContainer.current);
+      map.current = new DeckGLMap(mapContainer.current);
       map.current.initialize();
     } else {
       console.error(`Unsupported map type: ${mapType}`);
@@ -54,10 +60,21 @@ export function Map({ mapType, showEmissions }: LocalProps) {
       console.log("Removing emissions layer from map...");
       map.current.removeEmissionsLayer();
     } else {
-        console.log("Updating emissions layer on map...");
-        map.current.addEmissionsLayer(emissionsData);
+      console.log("Updating emissions layer on map...");
+      map.current.addEmissionsLayer(emissionsData);
     }
   }, [showEmissions, emissionsData, mapType]);
+
+  useEffect(() => {
+    if (!map.current || !observationsData) return;
+    if (!showObservations) {
+      console.log("Removing observations layer from map...");
+      map.current.removeObservationsLayer();
+    } else {
+      console.log("Updating observations layer on map...");
+      map.current.addObservationsLayer(observationsData);
+    }
+  }, [showObservations, observationsData, mapType]);
 
   return (
     <Box

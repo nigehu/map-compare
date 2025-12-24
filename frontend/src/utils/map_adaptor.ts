@@ -1,4 +1,4 @@
-import type { EmissionCollection } from '../api/api'
+import type { EmissionCollection, ObservationCollection } from '../api/api'
 
 export interface MapOptions {
   center?: [number, number]
@@ -15,5 +15,7 @@ export abstract class MapAdaptor {
   abstract initialize(options?: MapOptions): void
   abstract addEmissionsLayer(data: EmissionCollection): void
   abstract removeEmissionsLayer(): void
+  abstract addObservationsLayer(data: ObservationCollection): void
+  abstract removeObservationsLayer(): void
   abstract remove(): void
 }

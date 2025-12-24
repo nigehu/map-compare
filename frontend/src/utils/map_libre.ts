@@ -1,6 +1,6 @@
 import maplibregl from 'maplibre-gl'
 import { MapAdaptor, type MapOptions } from './map_adaptor'
-import type { EmissionCollection } from '../api/api'
+import type { EmissionCollection, ObservationCollection } from '../api/api'
 
 export class MapLibreAdaptor extends MapAdaptor {
   private map: maplibregl.Map | null = null
@@ -74,6 +74,66 @@ export class MapLibreAdaptor extends MapAdaptor {
     }
     if (map.getSource('emissions')) {
       map.removeSource('emissions')
+    }
+  }
+
+  addObservationsLayer(data: ObservationCollection): void {
+    if (!this.map) return
+
+    const map = this.map
+
+    const addLayers = () => {
+      console.log('Adding observations layer')
+
+      // Add observations source
+      map.addSource('observations', {
+        type: 'geojson',
+        data: data as GeoJSON.FeatureCollection,
+      })
+
+      // Add fill layer for observations polygons
+      map.addLayer({
+        id: 'observations-fill-layer',
+        type: 'fill',
+        source: 'observations',
+        paint: {
+          'fill-color': '#0000FF',
+          'fill-opacity': 0.1,
+        },
+      })
+
+      // Add outline layer for observations polygons
+      map.addLayer({
+        id: 'observations-outline-layer',
+        type: 'line',
+        source: 'observations',
+        paint: {
+          'line-color': '#0000FF',
+          'line-width': 2,
+        },
+      })
+    }
+
+    if (map.loaded()) {
+      addLayers()
+    } else {
+      map.on('load', addLayers)
+    }
+  }
+
+  removeObservationsLayer(): void {
+    if (!this.map) return
+
+    const map = this.map
+
+    if (map.getLayer('observations-outline-layer')) {
+      map.removeLayer('observations-outline-layer')
+    }
+    if (map.getLayer('observations-fill-layer')) {
+      map.removeLayer('observations-fill-layer')
+    }
+    if (map.getSource('observations')) {
+      map.removeSource('observations')
     }
   }
 

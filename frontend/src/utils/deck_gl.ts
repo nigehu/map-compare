@@ -1,13 +1,18 @@
-import { IconLayer } from "@deck.gl/layers";
+import { IconLayer, PolygonLayer } from "@deck.gl/layers";
 import { MapAdaptor, type MapOptions } from "./map_adaptor";
-import type { EmissionCollection, EmissionProperties } from "../api/api";
+import type { EmissionCollection, EmissionProperties, ObservationCollection, ObservationFeature } from "../api/api";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import maplibregl from "maplibre-gl";
 
-export class DeckGLAdaptor extends MapAdaptor {
+export class DeckGLMap extends MapAdaptor {
   private deck: MapboxOverlay | null = null;
   private map: maplibregl.Map | null = null;
   private iconUrl: string | null = null;
+  private emissionsLayer: IconLayer<{
+    coordinates: [number, number];
+    properties: EmissionProperties;
+  }> | null = null;
+  private observationsLayer: PolygonLayer<ObservationFeature> | null = null;
 
   private createPlaceIcon(): string {
     // Create SVG for place icon
@@ -54,7 +59,7 @@ export class DeckGLAdaptor extends MapAdaptor {
       properties: feature.properties,
     }));
 
-    const emissionsLayer = new IconLayer<IconFeature>({
+    this.emissionsLayer = new IconLayer<IconFeature>({
       id: "emissions",
       data: features,
       getIcon: () => ({
@@ -74,16 +79,54 @@ export class DeckGLAdaptor extends MapAdaptor {
         alert(`${info.object.properties.name} (ID: ${info.object.properties.id})`),
     });
 
-    this.deck.setProps({
-      layers: [emissionsLayer],
-    });
+    this.updateLayers();
+  }
+
+  private updateLayers(): void {
+    if (!this.deck) return;
+
+    const layers = [];
+    if (this.emissionsLayer) {
+      layers.push(this.emissionsLayer);
+    }
+    if (this.observationsLayer) {
+      layers.push(this.observationsLayer);
+    }
+
+    this.deck.setProps({ layers });
   }
 
   removeEmissionsLayer(): void {
     if (!this.deck) return;
-    this.deck.setProps({
-      layers: [],
+    this.emissionsLayer = null;
+    this.updateLayers();
+  }
+
+  addObservationsLayer(data: ObservationCollection): void {
+    if (!this.deck) return;
+
+    this.observationsLayer = new PolygonLayer<ObservationFeature>({
+      id: "observations",
+      data: data.features,
+      getPolygon: (d: ObservationFeature) => d.geometry.coordinates[0],
+      getFillColor: [0, 0, 255, 25], // Blue with low opacity (rgba)
+      getLineColor: [0, 0, 255, 255], // Blue outline
+      getLineWidth: 2,
+      lineWidthMinPixels: 2,
+      pickable: true,
+      autoHighlight: true,
+      onClick: (info) =>
+        info.object &&
+        alert(`${info.object.properties.name} (ID: ${info.object.properties.id})`),
     });
+
+    this.updateLayers();
+  }
+
+  removeObservationsLayer(): void {
+    if (!this.deck) return;
+    this.observationsLayer = null;
+    this.updateLayers();
   }
 
   remove(): void {

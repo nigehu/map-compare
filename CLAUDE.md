@@ -1,6 +1,6 @@
 # Project Context
 
-This projects is for testing out different frontend mapping libraries and testing their functionality. It will be using methane emission data as points and polygons to test the performance. Polygons will be referred to as "Scenes" and points will be referred to as "Emissions". When working with this codebase, prioritize readability over cleverness. Ask clarifying questions before making architectural changes.
+This projects is for testing out different frontend mapping libraries and testing their functionality. It will be using methane emission data as points and polygons to test the performance. Polygons will be referred to as "Observations" and points will be referred to as "Emissions". When working with this codebase, prioritize readability over cleverness. Ask clarifying questions before making architectural changes.
 
 ## About This Project
 

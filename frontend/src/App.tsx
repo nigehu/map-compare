@@ -8,9 +8,14 @@ import { useState } from "react";
 function App() {
   const [mapType, setMapType] = useState<MapType>("MapLibre");
   const [showEmissions, setShowEmissions] = useState<boolean>(true);
+  const [showObservations, setShowObservations] = useState<boolean>(true);
 
   const handleEmissionsToggle = (show: boolean) => {
     setShowEmissions(show);
+  };
+
+  const handleObservationsToggle = (show: boolean) => {
+    setShowObservations(show);
   };
 
   return (
@@ -34,7 +39,7 @@ function App() {
           zIndex: 0,
         }}
       >
-        <Map mapType={mapType} showEmissions={showEmissions} />
+        <Map mapType={mapType} showEmissions={showEmissions} showObservations={showObservations} />
       </Box>
 
       {/* Foreground */}
@@ -55,6 +60,8 @@ function App() {
           onMapTypeChange={setMapType}
           showEmissions={showEmissions}
           onEmissionsToggle={handleEmissionsToggle}
+          showObservations={showObservations}
+          onObservationsToggle={handleObservationsToggle}
         />
       </Box>
     </Box>

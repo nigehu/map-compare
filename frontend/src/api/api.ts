@@ -17,6 +17,25 @@ export interface EmissionCollection {
   features: EmissionFeature[]
 }
 
+export interface ObservationProperties {
+  id: number
+  name: string
+}
+
+export interface ObservationFeature {
+  type: 'Feature'
+  geometry: {
+    type: 'Polygon'
+    coordinates: [number, number][][]
+  }
+  properties: ObservationProperties
+}
+
+export interface ObservationCollection {
+  type: 'FeatureCollection'
+  features: ObservationFeature[]
+}
+
 const API_BASE_URL = 'http://localhost:8000'
 
 export async function fetchEmissions(): Promise<EmissionCollection> {
@@ -24,6 +43,16 @@ export async function fetchEmissions(): Promise<EmissionCollection> {
 
   if (!response.ok) {
     throw new Error('Failed to fetch emissions')
+  }
+
+  return response.json()
+}
+
+export async function fetchObservations(): Promise<ObservationCollection> {
+  const response = await fetch(`${API_BASE_URL}/observations`)
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch observations')
   }
 
   return response.json()

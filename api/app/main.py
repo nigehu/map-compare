@@ -38,3 +38,18 @@ def list_emissions() -> dict:
 
     return geojson_data
 
+
+@app.get("/observations")
+def list_observations() -> dict:
+    """Return observations data from observations.geojson file."""
+    data_dir = Path(__file__).parent.parent / "data"
+    geojson_file = data_dir / "observations.geojson"
+
+    if not geojson_file.exists():
+        raise HTTPException(status_code=404, detail="observations.geojson file not found")
+
+    with open(geojson_file, "r") as f:
+        geojson_data = json.load(f)
+
+    return geojson_data
+
