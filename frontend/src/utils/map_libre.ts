@@ -19,8 +19,8 @@ export class MapLibreAdaptor extends MapAdaptor {
 
     const map = this.map
 
-    map.on('load', () => {
-      console.log('Map loaded')
+    const addLayers = () => {
+      console.log('Adding emissions layer')
 
       // Add emissions source
       map.addSource('emissions', {
@@ -59,7 +59,26 @@ export class MapLibreAdaptor extends MapAdaptor {
       //     'text-halo-width': 2,
       //   },
       // })
-    })
+    }
+
+    if (map.loaded()) {
+      addLayers()
+    } else {
+      map.on('load', addLayers)
+    }
+  }
+
+  removeEmissionsLayer(): void {
+    if (!this.map) return
+
+    const map = this.map
+
+    if (map.getLayer('emissions-layer')) {
+      map.removeLayer('emissions-layer')
+    }
+    if (map.getSource('emissions')) {
+      map.removeSource('emissions')
+    }
   }
 
   remove(): void {

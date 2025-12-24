@@ -52,6 +52,13 @@ export class DeckGLAdaptor extends MapAdaptor {
     });
   }
 
+  removeEmissionsLayer(): void {
+    if (!this.deck) return;
+    this.deck.setProps({
+      layers: [],
+    });
+  }
+
   remove(): void {
     this.deck?.finalize();
     this.deck = null;

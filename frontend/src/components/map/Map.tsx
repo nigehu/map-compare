@@ -11,9 +11,10 @@ import { DeckGLAdaptor } from "../../utils/deck_gl";
 
 interface LocalProps {
   mapType: MapType;
+  showEmissions: boolean;
 }
 
-export function Map({ mapType }: LocalProps) {
+export function Map({ mapType, showEmissions }: LocalProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<MapAdaptor | null>(null);
 
@@ -49,9 +50,14 @@ export function Map({ mapType }: LocalProps) {
 
   useEffect(() => {
     if (!map.current || !emissionsData) return;
-    console.log("Updating emissions layer on map...");
-    map.current.addEmissionsLayer(emissionsData);
-  }, [emissionsData, mapType]);
+    if (!showEmissions) {
+      console.log("Removing emissions layer from map...");
+      map.current.removeEmissionsLayer();
+    } else {
+        console.log("Updating emissions layer on map...");
+        map.current.addEmissionsLayer(emissionsData);
+    }
+  }, [showEmissions, emissionsData, mapType]);
 
   return (
     <Box

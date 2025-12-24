@@ -1,19 +1,40 @@
-import { Box, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material'
-import type { MapType } from '../../types/types'
+import {
+  Box,
+  Typography,
+  ToggleButtonGroup,
+  ToggleButton,
+} from "@mui/material";
+import type { MapType } from "../../types/types";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 interface LayerTogglePanelProps {
-  mapType: MapType
-  onMapTypeChange: (mapType: MapType) => void
+  mapType: MapType;
+  onMapTypeChange: (mapType: MapType) => void;
+  showEmissions: boolean;
+  onEmissionsToggle: (show: boolean) => void;
 }
 
-const mapTypes: MapType[] = ['MapLibre', 'OpenLayers', 'Deck.gl']
+const mapTypes: MapType[] = ["MapLibre", "OpenLayers", "Deck.gl"];
 
-export function LayerTogglePanel({ mapType, onMapTypeChange }: LayerTogglePanelProps) {
-  const handleChange = (_event: React.MouseEvent<HTMLElement>, newMapType: MapType | null) => {
+export function LayerTogglePanel({
+  mapType,
+  onMapTypeChange,
+  showEmissions,
+  onEmissionsToggle,
+}: LayerTogglePanelProps) {
+  const handleChange = (
+    _event: React.MouseEvent<HTMLElement>,
+    newMapType: MapType | null
+  ) => {
     if (newMapType !== null) {
-      onMapTypeChange(newMapType)
+      onMapTypeChange(newMapType);
     }
-  }
+  };
+
+  const handleEmissionsToggle = () => {
+    onEmissionsToggle(!showEmissions);
+  };
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -30,7 +51,7 @@ export function LayerTogglePanel({ mapType, onMapTypeChange }: LayerTogglePanelP
         sx={{ marginBottom: 2 }}
       >
         {mapTypes.map((type) => (
-          <ToggleButton key={type} value={type} sx={{ textTransform: 'none' }}>
+          <ToggleButton key={type} value={type} sx={{ textTransform: "none" }}>
             {type}
           </ToggleButton>
         ))}
@@ -39,6 +60,17 @@ export function LayerTogglePanel({ mapType, onMapTypeChange }: LayerTogglePanelP
       <Typography variant="body2" color="text.secondary">
         Select a map library to compare performance and features
       </Typography>
+
+      <Typography variant="h6" sx={{ marginTop: 3, marginBottom: 2 }}>
+        Layers
+      </Typography>
+      <ToggleButton
+        value="check"
+        selected={showEmissions}
+        onChange={handleEmissionsToggle}
+      >
+        {showEmissions ? <VisibilityIcon /> : <VisibilityOffIcon />} <Typography variant="body2" sx={{ marginLeft: 1 }}>Emissions</Typography>
+      </ToggleButton>
     </Box>
-  )
+  );
 }

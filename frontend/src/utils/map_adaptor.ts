@@ -14,5 +14,6 @@ export abstract class MapAdaptor {
 
   abstract initialize(options?: MapOptions): void
   abstract addEmissionsLayer(data: EmissionCollection): void
+  abstract removeEmissionsLayer(): void
   abstract remove(): void
 }

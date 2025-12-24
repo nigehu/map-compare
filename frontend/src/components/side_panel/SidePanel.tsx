@@ -7,9 +7,11 @@ import type { MapType } from '../../types/types'
 interface SidePanelProps {
   mapType: MapType
   onMapTypeChange: (type: MapType) => void
+  showEmissions: boolean
+  onEmissionsToggle: (show: boolean) => void
 }
 
-export function SidePanel({ mapType, onMapTypeChange }: SidePanelProps) {
+export function SidePanel({ mapType, onMapTypeChange, showEmissions, onEmissionsToggle }: SidePanelProps) {
   const [tabValue, setTabValue] = useState(0)
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
@@ -36,7 +38,7 @@ export function SidePanel({ mapType, onMapTypeChange }: SidePanelProps) {
       </Tabs>
 
       <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
-        {tabValue === 0 && <LayerTogglePanel mapType={mapType} onMapTypeChange={onMapTypeChange} />}
+        {tabValue === 0 && <LayerTogglePanel mapType={mapType} onMapTypeChange={onMapTypeChange} showEmissions={showEmissions} onEmissionsToggle={onEmissionsToggle} />}
         {tabValue === 1 && <EmissionsPanel />}
       </Box>
     </Box>

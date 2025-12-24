@@ -57,6 +57,21 @@ export class OpenLayersAdaptor extends MapAdaptor {
     this.map.addLayer(vectorLayer);
   }
 
+  removeEmissionsLayer(): void {
+    if (!this.map) return;
+
+    const map = this.map;
+
+    // Find and remove the emissions layer
+    const layersToRemove = map.getLayers().getArray().filter(layer => {
+      return layer instanceof VectorLayer;
+    });
+
+    layersToRemove.forEach(layer => {
+      map.removeLayer(layer);
+    });
+  }
+
   remove(): void {
     this.map?.setTarget(undefined);
     this.map = null;
