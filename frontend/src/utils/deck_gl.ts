@@ -1,12 +1,21 @@
-import { GeoJsonLayer } from "@deck.gl/layers";
+import { IconLayer } from "@deck.gl/layers";
 import { MapAdaptor, type MapOptions } from "./map_adaptor";
-import type { EmissionCollection } from "../api/api";
+import type { EmissionCollection, EmissionProperties } from "../api/api";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import maplibregl from "maplibre-gl";
 
 export class DeckGLAdaptor extends MapAdaptor {
   private deck: MapboxOverlay | null = null;
   private map: maplibregl.Map | null = null;
+  private iconUrl: string | null = null;
+
+  private createPlaceIcon(): string {
+    // Create SVG for place icon
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#FF6B6B">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+    </svg>`;
+    return `data:image/svg+xml;base64,${btoa(iconSvg)}`;
+  }
 
   initialize(options?: MapOptions): void {
     const map = new maplibregl.Map({
@@ -28,25 +37,43 @@ export class DeckGLAdaptor extends MapAdaptor {
 
   addEmissionsLayer(data: EmissionCollection): void {
     if (!this.deck) return;
-    const emissionsLayer = new GeoJsonLayer({
+
+    // Create icon URL if not already created
+    if (!this.iconUrl) {
+      this.iconUrl = this.createPlaceIcon();
+    }
+
+    // Extract features for IconLayer
+    type IconFeature = {
+      coordinates: [number, number];
+      properties: EmissionProperties;
+    };
+
+    const features: IconFeature[] = data.features.map((feature) => ({
+      coordinates: feature.geometry.coordinates,
+      properties: feature.properties,
+    }));
+
+    const emissionsLayer = new IconLayer<IconFeature>({
       id: "emissions",
-      data,
-      // Styles
-      filled: true,
-      pointRadiusMinPixels: 2,
-      pointRadiusScale: 2000,
-      getPointRadius: (f) => 11 - f.properties.scalerank,
-      getFillColor: [200, 0, 80, 180],
+      data: features,
+      getIcon: () => ({
+        url: this.iconUrl!,
+        width: 32,
+        height: 32,
+        anchorY: 32, // Anchor at bottom
+      }),
+      getPosition: (d: IconFeature) => d.coordinates as [number, number],
+      getSize: 32,
+      sizeScale: 1,
       // Interactive props
       pickable: true,
       autoHighlight: true,
       onClick: (info) =>
         info.object &&
-        alert(
-          `${info.object.properties.name} (${info.object.properties.abbrev})`
-        ),
-      // beforeId: 'watername_ocean' // In interleaved mode, render the layer under map labels
+        alert(`${info.object.properties.name} (ID: ${info.object.properties.id})`),
     });
+
     this.deck.setProps({
       layers: [emissionsLayer],
     });
